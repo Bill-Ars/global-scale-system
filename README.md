@@ -6,6 +6,24 @@ Um banco com três regiões (Europa, América, África), cada uma com a sua base
 
 ---
 
+## O sistema em imagens
+
+| Internet Banking (clientes) | A conta do cliente |
+|---|---|
+| ![Login do Internet Banking](capturas/tela-do-cliente.png) | ![Conta do cliente com transferências 2PC entre regiões](capturas/interface-conta-cliente.png) |
+| **Portal de Funcionários** | **Tesouraria: valor total do banco** |
+| ![Login do Portal de Funcionários](capturas/interface-do-operador.png) | ![Tesouraria com o total agregado dos três fragmentos](capturas/tesouraria.png) |
+
+**Consola de infraestrutura** — estado dos nós em tempo real e simulação de falhas por datacenter:
+
+![Consola de infraestrutura](capturas/consola-infraestrutura-01.png)
+
+**Falha do datacenter de Lisboa** — `db-eu` e `db-af-rep` em baixo; a Europa passa a ser servida pela réplica em Nova Iorque e a África continua em Maputo:
+
+![Simulação da falha do datacenter de Lisboa](capturas/simulacao-falha-lisboa.png)
+
+---
+
 ## Arquitectura
 
 ```mermaid
