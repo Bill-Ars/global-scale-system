@@ -1,0 +1,16 @@
+{
+  "name": "gsc-api",
+  "version": "1.0.0",
+  "description": "Global-Scale System - no de API",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "pg": "^8.13.1",
+    "jsonwebtoken": "^9.0.2",
+    "fast-xml-parser": "^4.5.0",
+    "pdfkit": "^0.15.0"
+  }
+}

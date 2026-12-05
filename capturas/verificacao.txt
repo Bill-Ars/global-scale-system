@@ -1,0 +1,133 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261120152955
+Username: BILLNDAYISABA\Bill
+RunAs User: BILLNDAYISABA\Bill
+Configuration Name: 
+Machine: BILLNDAYISABA (Microsoft Windows NT 10.0.22631.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+Process ID: 1828
+PSVersion: 5.1.22621.6133
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.22621.6133
+BuildVersion: 10.0.22621.6133
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+
+======================================================================
+  VERIFICAÇÃO COMPLETA DO GLOBAL-SCALE-SYSTEM  (20/11/2026 15:29)
+======================================================================
+
+[1] Reconstruir as APIs com as últimas correcções
+ Container api-2 Starting
+ Container api-1 Starting
+ Container api-2 Started
+ Container api-1 Started
+
+[2] Bases de dados (ligação directa, como a API)
+db-eu      PRIMARIO  498 ms  contas=3  saldo_total=159375.00  preparadas=0  ligaco
+es=11
+db-eu-rep  REPLICA   73 ms  contas=3  saldo_total=159375.00  preparadas=0  ligacoe
+s=6
+db-am      PRIMARIO  75 ms  contas=3  saldo_total=7310.80  preparadas=0  ligacoes=
+12
+db-am-rep  REPLICA   94 ms  contas=3  saldo_total=7310.80  preparadas=0  ligacoes=
+6
+db-af      REPLICA   56 ms  contas=2  saldo_total=228976.12  preparadas=0  ligacoe
+s=6
+db-af-rep  PRIMARIO  50 ms  contas=2  saldo_total=228976.12  preparadas=0  ligacoe
+s=14
+
+[3] Estado dos nós visto pela API
+    nós online (sem contar o gateway): 11/11
+      api-1        ONLINE             0 ms
+      api-2        ONLINE             6 ms
+      db-eu        ONLINE   PRIMARIA  8 ms
+      db-eu-rep    ONLINE   REPLICA   8 ms
+      db-am        ONLINE   PRIMARIA  11 ms
+      db-am-rep    ONLINE   REPLICA   11 ms
+      db-af        ONLINE   REPLICA   12 ms
+      db-af-rep    ONLINE   PRIMARIA  12 ms
+      nfs-server   ONLINE             12 ms
+      legacy-bank  ONLINE             9 ms
+      auth         ONLINE             9 ms
+
+[4] FAILOVER REAL na Europa
+    primária actual da Europa: db-eu
+    saldo EU-001 antes: 154585
+
+    db-eu PARADO às 15:31:10
+    depósito 50 EUR na EU-001 -> EXECUTADA   (saldo 154635.00)  [9.8 s após a queda]
+    transferência 2PC EU-001 -> AM-001 (10 EUR) -> COMMIT
+    nova primária: db-eu-rep   (réplica promovida (pg_promote))
+    saldo EU-001 depois: 154625  (esperado: 154585 + 50 - 10 = 154625)
+    nós online (sem contar o gateway): 10/11
+      api-1        ONLINE             0 ms
+      api-2        ONLINE             22 ms
+      db-eu        OFFLINE            sem resposta
+      db-eu-rep    ONLINE   PRIMARIA  2502 ms
+      db-am        ONLINE   PRIMARIA  32 ms
+      db-am-rep    ONLINE   REPLICA   32 ms
+      db-af        ONLINE   REPLICA   19 ms
+      db-af-rep    ONLINE   PRIMARIA  19 ms
+      nfs-server   ONLINE             20 ms
+      legacy-bank  ONLINE             35 ms
+      auth         ONLINE             36 ms
+
+[5] O nó antigo volta e é reconstruído como réplica
+
+
+======================================================================
+  REPOR RÉPLICA DA REGIÃO EU
+======================================================================
+    primário activo: db-eu-rep     nó a repor: db-eu (estado actual: primario)
+
+[1] Apagar os dados antigos de db-eu
+
+global-scale-system_db-eu-data
+    OK  volume global-scale-system_db-eu-data apagado
+
+[2] Recriar db-eu como RÉPLICA de db-eu-rep
+[+] up 2/2
+ ✔ Volume global-scale-system_db-eu-data Created                              0.0s
+ ✔ Container db-eu                       Started                              3.3s
+
+[3] Verificação
+    db-eu = replica
+    db-eu-rep = primario
+    OK  Redundância reposta: db-eu-rep (primário) -> db-eu (réplica)
+
+[6] Estado final
+db-eu      REPLICA   1058 ms  contas=3  saldo_total=159415.00  preparadas=0  ligac
+oes=6
+db-eu-rep  PRIMARIO  355 ms  contas=3  saldo_total=159415.00  preparadas=0  ligaco
+es=13
+db-am      PRIMARIO  332 ms  contas=3  saldo_total=7321.60  preparadas=0  ligacoes
+=13
+db-am-rep  REPLICA   149 ms  contas=3  saldo_total=7321.60  preparadas=0  ligacoes
+=7
+db-af      REPLICA   181 ms  contas=2  saldo_total=228976.12  preparadas=0  ligaco
+es=7
+db-af-rep  PRIMARIO  180 ms  contas=2  saldo_total=228976.12  preparadas=0  ligaco
+es=13
+    nós online (sem contar o gateway): 11/11
+      api-1        ONLINE             0 ms
+      api-2        ONLINE             16 ms
+      db-eu        ONLINE   REPLICA   23 ms
+      db-eu-rep    ONLINE   PRIMARIA  23 ms
+      db-am        ONLINE   PRIMARIA  24 ms
+      db-am-rep    ONLINE   REPLICA   24 ms
+      db-af        ONLINE   REPLICA   27 ms
+      db-af-rep    ONLINE   PRIMARIA  27 ms
+      nfs-server   ONLINE             26 ms
+      legacy-bank  ONLINE             4 ms
+      auth         ONLINE             16 ms
+
+  FIM. Resultado gravado em capturas\verificacao.txt
+**********************
+Windows PowerShell transcript end
+End time: 20261120153201
+**********************

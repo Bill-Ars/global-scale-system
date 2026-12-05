@@ -1,0 +1,118 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261205200147
+Username: BILLNDAYISABA\Bill
+RunAs User: BILLNDAYISABA\Bill
+Configuration Name: 
+Machine: BILLNDAYISABA (Microsoft Windows NT 10.0.22631.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+Process ID: 22112
+PSVersion: 5.1.22621.6133
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.22621.6133
+BuildVersion: 10.0.22621.6133
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+
+[1 Nós em execução]
+NAMES          STATUS                    PORTS
+gateway        Up 23 minutes             127.0.0.1:9443->9443/tcp, 0.0.0.0:8080->80/tcp, [::]
+:8080->80/tcp, 0.0.0.0:8443->443/tcp, [::]:8443->443/tcp
+db-af-rep      Up 23 minutes (healthy)   5432/tcp
+db-eu-rep      Up 23 minutes (healthy)   5432/tcp
+db-am-rep      Up 23 minutes (healthy)   5432/tcp
+api-1          Up 23 minutes             0.0.0.0:3001->3000/tcp, [::]:3001->3000/tcp
+api-2          Up 23 minutes             0.0.0.0:3002->3000/tcp, [::]:3002->3000/tcp
+db-af          Up 23 minutes (healthy)   5432/tcp
+db-eu          Up 23 minutes (healthy)   5432/tcp
+db-am          Up 23 minutes (healthy)   5432/tcp
+auth           Up 23 minutes             0.0.0.0:3010->3000/tcp, [::]:3010->3000/tcp
+legacy-bank    Up 23 minutes             8443/tcp
+nfs-server     Up 23 minutes (healthy)
+orquestrador   Up 23 minutes
+
+[2 Rede gsc-net (nome -> IP)]
+gateway  172.28.0.10/16
+auth  172.28.0.20/16
+db-eu-rep  172.28.0.34/16
+orquestrador  172.28.0.60/16
+legacy-bank  172.28.0.40/16
+api-2  172.28.0.12/16
+db-eu  172.28.0.31/16
+db-am  172.28.0.32/16
+api-1  172.28.0.11/16
+db-am-rep  172.28.0.35/16
+db-af  172.28.0.33/16
+nfs-server  172.28.0.50/16
+db-af-rep  172.28.0.36/16
+
+[3 Sincronização de relógios (UTC em cada nó, lido no mesmo instante)]
+    anfitrião Windows : 18:01:48.270
+    gateway       18:01:48   kernel 6.18.33.2-microsoft-standard-WSL2
+    db-af-rep     18:01:48   kernel 6.18.33.2-microsoft-standard-WSL2
+    db-eu-rep     18:01:49   kernel 6.18.33.2-microsoft-standard-WSL2
+    db-am-rep     18:01:49   kernel 6.18.33.2-microsoft-standard-WSL2
+    api-1         18:01:49   kernel 6.18.33.2-microsoft-standard-WSL2
+    api-2         18:01:50   kernel 6.18.33.2-microsoft-standard-WSL2
+    db-af         18:01:50   kernel 6.18.33.2-microsoft-standard-WSL2
+    db-eu         18:01:50   kernel 6.18.33.2-microsoft-standard-WSL2
+    db-am         18:01:51   kernel 6.18.33.2-microsoft-standard-WSL2
+    auth          18:01:51   kernel 6.18.33.2-microsoft-standard-WSL2
+    legacy-bank   18:01:51   kernel 6.18.33.2-microsoft-standard-WSL2
+    nfs-server    18:01:52   kernel 6.18.33.2-microsoft-standard-WSL2
+    orquestrador  18:01:52   kernel 6.18.33.2-microsoft-standard-WSL2
+    Serviço de tempo do Windows (NTP):
+
+[4 DFS (NFSv4): montagem nos dois nós de API]
+
+
+
+[5 Escrita CONCORRENTE: api-1 e api-2 escrevem 500 linhas cada, ao mesmo tempo, no mesmo ficheiro]
+
+    total de linhas (lido no api-2): 1000   (esperado 1000)
+    linhas do api-1: 500   linhas do api-2: 500
+    linhas corrompidas/misturadas: 0   (esperado 0)
+    primeiras linhas (intercaladas = escrita simultânea):
+      api-2 linha-0
+      api-2 linha-1
+      api-2 linha-2
+      api-2 linha-3
+      api-2 linha-4
+      api-2 linha-5
+      api-2 linha-6
+      api-2 linha-7
+
+[6 Ficheiros partilhados no NFS (vistos pelos dois nós)]
+total 576
+drwxr-xr-x    6 root     root          4096 Dec  5 18:01 .
+drwxr-xr-x    1 root     root          4096 Dec  5 17:38 ..
+-rw-r--r--    1 root     root        501586 Nov 24 09:12 2pc.log
+-rw-r--r--    1 root     root         17911 Dec  5 17:48 auditoria.log
+drwxr-xr-x    2 root     root          4096 Nov 20 14:10 cache
+drwxr-xr-x    2 root     root          4096 Dec  5 17:48 codigos
+-rw-r--r--    1 root     root           272 Nov 20 14:00 failover-AF.json
+-rw-r--r--    1 root     root           268 Nov 20 16:57 failover-AM.json
+-rw-r--r--    1 root     root           268 Nov 20 17:15 failover-EU.json
+drwxr-xr-x    5 root     root          4096 Nov 18 23:17 fila
+drwxr-xr-x    2 root     root          4096 Dec  5 17:48 nonces
+-rw-r--r--    1 root     root           962 Nov 20 08:17 saga.log
+-rw-r--r--    1 root     root         15780 Dec  5 18:01 teste-concorrencia.log
+
+[7 Bases de dados (papel, contas, saldo)]
+db-eu      REPLICA   119 ms  contas=3  saldo_total=146772.22  preparadas=0  ligacoes=5
+db-eu-rep  PRIMARIO  29 ms  contas=3  saldo_total=146772.22  preparadas=0  ligacoes=9
+db-am      REPLICA   41 ms  contas=3  saldo_total=14749.00  preparadas=0  ligacoes=5
+db-am-rep  PRIMARIO  36 ms  contas=3  saldo_total=14749.00  preparadas=0  ligacoes=9
+db-af      PRIMARIO  29 ms  contas=3  saldo_total=732597.24  preparadas=0  ligacoes=9
+db-af-rep  REPLICA   45 ms  contas=3  saldo_total=732597.24  preparadas=0  ligacoes=5
+
+[8 Orquestrador (simulação de falhas pela consola)]
+[orquestrador] à escuta em 4000; nós controláveis: db-eu, db-am, db-af, db-eu-rep, db-am-rep,
+ db-af-rep, api-1, api-2, legacy-bank
+**********************
+Windows PowerShell transcript end
+End time: 20261205200200
+**********************

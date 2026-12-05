@@ -1,0 +1,97 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261120160026
+Username: BILLNDAYISABA\Bill
+RunAs User: BILLNDAYISABA\Bill
+Configuration Name: 
+Machine: BILLNDAYISABA (Microsoft Windows NT 10.0.22631.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+Process ID: 1828
+PSVersion: 5.1.22621.6133
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.22621.6133
+BuildVersion: 10.0.22621.6133
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+
+======================================================================
+  FALHA DO DATACENTER DE LISBOA — nós: db-eu e db-af-rep
+======================================================================
+
+[1] Antes da falha: as 3 regiões, cada uma com 2 cópias em datacenters diferentes
+    EU: activo db-eu-rep  (db-eu=replica, db-eu-rep=primario)
+    AM: activo db-am      (db-am=primario, db-am-rep=replica)
+    AF: activo db-af-rep  (db-af=replica, db-af-rep=primario)
+    AF-002: 156196.12
+    AM-001: 10722.8
+    EU-001: 148235
+
+[2] FALHA: o datacenter de Lisboa fica sem energia (db-eu + db-af-rep parados)
+
+
+    db-eu e db-af-rep PARADOS às 16:00:32
+
+[3] Operações em TODAS as regiões, logo a seguir à falha
+    Depósito 50 EUR na EU-001 (Europa)             EXECUTADA na hora (servido por api-1)
+    Depósito 20 USD na AM-001 (América)            EXECUTADA na hora (servido por api-1)
+    Depósito 1000 MZN na AF-002 (África)           EXECUTADA na hora (servido por api-1)
+    Transferência 2PC EU-001 -> AF-002 (10 EUR)    EXECUTADA na hora (servido por )
+    Transferência 2PC AM-001 -> EU-001 (5 USD)     EXECUTADA na hora (servido por )
+
+[4] Quem está a servir cada região agora
+    EU: activo db-eu-rep  (db-eu=EM BAIXO, db-eu-rep=primario)
+    AM: activo db-am      (db-am=primario, db-am-rep=replica)
+    AF: activo db-af      (db-af=primario, db-af-rep=EM BAIXO)
+
+[5] O datacenter volta: o nó que era primário fica vedado e é reconstruído como réplica
+
+
+
+======================================================================
+  REPOR RÉPLICA DA REGIÃO AF
+======================================================================
+    primário activo: db-af     nó a repor: db-af-rep (estado actual: primario)
+
+[1] Apagar os dados antigos de db-af-rep
+
+global-scale-system_db-af-rep-data
+    OK  volume global-scale-system_db-af-rep-data apagado
+
+[2] Recriar db-af-rep como RÉPLICA de db-af
+[+]  2/2/2
+ ✔ Volume global-scale-system_db-af-rep-data Created                          0.1s
+ ✔ Container db-af-rep                       Started                          4.1s
+
+[3] Verificação
+    db-af = primario
+    db-af-rep = replica
+    OK  Redundância reposta: db-af (primário) -> db-af-rep (réplica)
+
+[6] Estado final e saldos
+    EU: activo db-eu-rep  (db-eu=replica, db-eu-rep=primario)
+    AM: activo db-am      (db-am=primario, db-am-rep=replica)
+    AF: activo db-af      (db-af=primario, db-af-rep=replica)
+db-eu      REPLICA   419 ms  contas=3  saldo_total=153069.63  preparadas=0  ligaco
+es=6
+db-eu-rep  PRIMARIO  65 ms  contas=3  saldo_total=153069.63  preparadas=0  ligacoe
+s=11
+db-am      PRIMARIO  98 ms  contas=3  saldo_total=14237.80  preparadas=0  ligacoes
+=11
+db-am-rep  REPLICA   88 ms  contas=3  saldo_total=14237.80  preparadas=0  ligacoes
+=6
+db-af      PRIMARIO  70 ms  contas=2  saldo_total=230666.24  preparadas=0  ligacoe
+s=11
+db-af-rep  REPLICA   87 ms  contas=2  saldo_total=230666.24  preparadas=0  ligacoe
+s=6
+    AF-002: 156196.12 -> 157886.24
+    AM-001: 10722.8 -> 10737.8
+    EU-001: 148235 -> 148279.63
+
+  Nenhuma região parou: com a replicação em anel, a perda de um datacenter inteiro é absorvida pelos outros dois.
+**********************
+Windows PowerShell transcript end
+End time: 20261120160130
+**********************

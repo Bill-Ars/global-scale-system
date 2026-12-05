@@ -1,0 +1,10 @@
+{
+  "name": "gsc-auth",
+  "version": "1.0.0",
+  "description": "Global-Scale System - no emissor de tokens JWT",
+  "main": "server.js",
+  "dependencies": {
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2"
+  }
+}

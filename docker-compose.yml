@@ -1,0 +1,444 @@
+# ============================================================
+# Global-Scale System — Blocos 1-7 (sistema completo)
+# ============================================================
+
+services:
+
+  # ---------- GATEWAY (entrada única HTTPS + balanceamento) ----------
+  gateway:
+    image: nginx:1.27-alpine
+    container_name: gateway
+    hostname: gateway
+    volumes:
+      - ./gateway/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./gateway/html:/usr/share/nginx/html:ro
+      - ./certs/ca.crt:/certs/ca.crt:ro
+      - ./certs/gateway.crt:/certs/gateway.crt:ro
+      - ./certs/gateway.key:/certs/gateway.key:ro
+    depends_on: [api-1, api-2, auth]
+    ports:
+      - "8443:443"                       # Internet Banking (clientes): https://localhost:8443 e https://IP-do-PC:8443 (telemóveis)
+      - "127.0.0.1:9443:9443"            # Portal de Funcionários (intranet): só neste PC, https://localhost:9443
+      - "8080:80"                        # http -> redirecciona para https
+    networks:
+      gsc-net:
+        ipv4_address: 172.28.0.10
+
+  # ---------- EMISSOR DE TOKENS (JWT RS256) ----------
+  auth:
+    build: ./services/auth
+    container_name: auth
+    hostname: auth
+    restart: unless-stopped
+    environment:
+      NODE_NAME: auth
+      HMAC_MASTER: ${HMAC_MASTER}
+      BANCO_VAZIO: ${BANCO_VAZIO:-0}     # 1 = só o operador
+    volumes:
+      - auth-data:/data                  # registo de utilizadores (persistente)
+      - ./certs/auth.crt:/certs/auth.crt:ro
+      - ./certs/auth.key:/certs/auth.key:ro
+      - ./certs/jwt-private.pem:/certs/jwt-private.pem:ro   # SÓ o auth tem a chave privada
+      - ./certs/jwt-public.pem:/certs/jwt-public.pem:ro
+    ports:
+      - "3010:3000"
+    networks:
+      gsc-net:
+        ipv4_address: 172.28.0.20
+
+  # ---------- BANCO PARCEIRO LEGADO (Java 21, XML) ----------
+  legacy-bank:
+    build: ./services/legacy-bank
+    container_name: legacy-bank
+    hostname: legacy-bank
+    restart: unless-stopped
+    environment:
+      LEGACY_SECRET: ${LEGACY_SECRET}
+      KEYSTORE_PASS: gsc-legado
+    volumes:
+      - ./certs/legacy-bank.p12:/certs/legacy-bank.p12:ro   # certificado TLS em formato PKCS12 (Java)
+    networks:
+      gsc-net:
+        ipv4_address: 172.28.0.40
+
+  # ---------- SERVIDOR DE FICHEIROS DISTRIBUÍDO ----------
+  nfs-server:
+    image: itsthenetwork/nfs-server-alpine:12
+    container_name: nfs-server
+    hostname: nfs-server
+    privileged: true                     # o NFS precisa de acesso ao kernel
+    environment:
+      SHARED_DIRECTORY: /exports
+    volumes:
+      - nfs-exports:/exports
+    healthcheck:
+      test: ["CMD-SHELL", "netstat -ln | grep -q ':2049'"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+    networks:
+      gsc-net:
+        ipv4_address: 172.28.0.50
+
+  # ---------- BASE DE DADOS DISTRIBUÍDA (3 fragmentos, TLS obrigatório) ----------
+  db-eu:
+    image: postgres:16-alpine
+    container_name: db-eu
+    hostname: db-eu
+    # Nó PRIMÁRIO do fragmento Europa: TLS, 2PC activo, streaming replication (ver db/arranque.sh)
+    entrypoint: ["sh", "/arranque.sh"]
+    environment:
+      POSTGRES_USER: gsc
+      POSTGRES_PASSWORD: gsc_pass
+      POSTGRES_DB: banco
+      BANCO_VAZIO: ${BANCO_VAZIO:-0}     # 1 = arrancar sem contas
+      MODO: ${MODO_DB_EU:-primario}       # primario | replica (só conta quando a pasta de dados está vazia)
+      ORIGEM: ${ORIGEM_DB_EU:-db-eu-rep}  # de onde a réplica copia os dados
+    volumes:
+      - ./db/arranque.sh:/arranque.sh:ro
+      - ./db/eu/01-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro     # estrutura (só num primário novo)
+      - ./db/carregar-dados.sh:/docker-entrypoint-initdb.d/02-carregar-dados.sh:ro  # dados demo (se BANCO_VAZIO!=1)
+      - ./db/eu/02-dados-demo.sql:/dados/02-dados-demo.sql:ro
+      - ./db/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
+      - ./certs/db-eu.crt:/tls/server.crt:ro      # o mesmo certificado serve os 2 nós da região (SAN: db-eu e db-eu-rep)
+      - ./certs/db-eu.key:/tls/server.key:ro
+      - ./certs/ca.crt:/tls/ca.crt:ro
+      - db-eu-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gsc -d banco"]
+      interval: 3s
+      timeout: 2s
+      retries: 40
+    networks:
+      gsc-net:
+        ipv4_address: 172.28.0.31
+
+  db-eu-rep:
+    image: postgres:16-alpine
+    container_name: db-eu-rep
+    hostname: db-eu-rep
+    # Nó RÉPLICA do fragmento Europa: TLS, 2PC activo, streaming replication (ver db/arranque.sh)
+    entrypoint: ["sh", "/arranque.sh"]
+    environment:
+      POSTGRES_USER: gsc
+      POSTGRES_PASSWORD: gsc_pass
+      POSTGRES_DB: banco
+      BANCO_VAZIO: ${BANCO_VAZIO:-0}     # 1 = arrancar sem contas
+      MODO: ${MODO_DB_EU_REP:-replica}       # primario | replica (só conta quando a pasta de dados está vazia)
+      ORIGEM: ${ORIGEM_DB_EU_REP:-db-eu}  # de onde a réplica copia os dados
+    volumes:
+      - ./db/arranque.sh:/arranque.sh:ro
+      - ./db/eu/01-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro     # estrutura (só num primário novo)
+      - ./db/carregar-dados.sh:/docker-entrypoint-initdb.d/02-carregar-dados.sh:ro  # dados demo (se BANCO_VAZIO!=1)
+      - ./db/eu/02-dados-demo.sql:/dados/02-dados-demo.sql:ro
+      - ./db/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
+      - ./certs/db-eu.crt:/tls/server.crt:ro      # o mesmo certificado serve os 2 nós da região (SAN: db-eu e db-eu-rep)
+      - ./certs/db-eu.key:/tls/server.key:ro
+      - ./certs/ca.crt:/tls/ca.crt:ro
+      - db-eu-rep-data:/var/lib/postgresql/data
+    depends_on:
+      db-eu:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gsc -d banco"]
+      interval: 3s
+      timeout: 2s
+      retries: 40
+    networks:
+      gsc-net:
+        ipv4_address: 172.28.0.34
+
+  db-am:
+    image: postgres:16-alpine
+    container_name: db-am
+    hostname: db-am
+    # Nó PRIMÁRIO do fragmento América: TLS, 2PC activo, streaming replication (ver db/arranque.sh)
+    entrypoint: ["sh", "/arranque.sh"]
+    environment:
+      POSTGRES_USER: gsc
+      POSTGRES_PASSWORD: gsc_pass
+      POSTGRES_DB: banco
+      BANCO_VAZIO: ${BANCO_VAZIO:-0}     # 1 = arrancar sem contas
+      MODO: ${MODO_DB_AM:-primario}       # primario | replica (só conta quando a pasta de dados está vazia)
+      ORIGEM: ${ORIGEM_DB_AM:-db-am-rep}  # de onde a réplica copia os dados
+    volumes:
+      - ./db/arranque.sh:/arranque.sh:ro
+      - ./db/am/01-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro     # estrutura (só num primário novo)
+      - ./db/carregar-dados.sh:/docker-entrypoint-initdb.d/02-carregar-dados.sh:ro  # dados demo (se BANCO_VAZIO!=1)
+      - ./db/am/02-dados-demo.sql:/dados/02-dados-demo.sql:ro
+      - ./db/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
+      - ./certs/db-am.crt:/tls/server.crt:ro      # o mesmo certificado serve os 2 nós da região (SAN: db-am e db-am-rep)
+      - ./certs/db-am.key:/tls/server.key:ro
+      - ./certs/ca.crt:/tls/ca.crt:ro
+      - db-am-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gsc -d banco"]
+      interval: 3s
+      timeout: 2s
+      retries: 40
+    networks:
+      gsc-net:
+        ipv4_address: 172.28.0.32
+
+  db-am-rep:
+    image: postgres:16-alpine
+    container_name: db-am-rep
+    hostname: db-am-rep
+    # Nó RÉPLICA do fragmento América: TLS, 2PC activo, streaming replication (ver db/arranque.sh)
+    entrypoint: ["sh", "/arranque.sh"]
+    environment:
+      POSTGRES_USER: gsc
+      POSTGRES_PASSWORD: gsc_pass
+      POSTGRES_DB: banco
+      BANCO_VAZIO: ${BANCO_VAZIO:-0}     # 1 = arrancar sem contas
+      MODO: ${MODO_DB_AM_REP:-replica}       # primario | replica (só conta quando a pasta de dados está vazia)
+      ORIGEM: ${ORIGEM_DB_AM_REP:-db-am}  # de onde a réplica copia os dados
+    volumes:
+      - ./db/arranque.sh:/arranque.sh:ro
+      - ./db/am/01-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro     # estrutura (só num primário novo)
+      - ./db/carregar-dados.sh:/docker-entrypoint-initdb.d/02-carregar-dados.sh:ro  # dados demo (se BANCO_VAZIO!=1)
+      - ./db/am/02-dados-demo.sql:/dados/02-dados-demo.sql:ro
+      - ./db/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
+      - ./certs/db-am.crt:/tls/server.crt:ro      # o mesmo certificado serve os 2 nós da região (SAN: db-am e db-am-rep)
+      - ./certs/db-am.key:/tls/server.key:ro
+      - ./certs/ca.crt:/tls/ca.crt:ro
+      - db-am-rep-data:/var/lib/postgresql/data
+    depends_on:
+      db-am:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gsc -d banco"]
+      interval: 3s
+      timeout: 2s
+      retries: 40
+    networks:
+      gsc-net:
+        ipv4_address: 172.28.0.35
+
+  db-af:
+    image: postgres:16-alpine
+    container_name: db-af
+    hostname: db-af
+    # Nó PRIMÁRIO do fragmento África: TLS, 2PC activo, streaming replication (ver db/arranque.sh)
+    entrypoint: ["sh", "/arranque.sh"]
+    environment:
+      POSTGRES_USER: gsc
+      POSTGRES_PASSWORD: gsc_pass
+      POSTGRES_DB: banco
+      BANCO_VAZIO: ${BANCO_VAZIO:-0}     # 1 = arrancar sem contas
+      MODO: ${MODO_DB_AF:-primario}       # primario | replica (só conta quando a pasta de dados está vazia)
+      ORIGEM: ${ORIGEM_DB_AF:-db-af-rep}  # de onde a réplica copia os dados
+    volumes:
+      - ./db/arranque.sh:/arranque.sh:ro
+      - ./db/af/01-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro     # estrutura (só num primário novo)
+      - ./db/carregar-dados.sh:/docker-entrypoint-initdb.d/02-carregar-dados.sh:ro  # dados demo (se BANCO_VAZIO!=1)
+      - ./db/af/02-dados-demo.sql:/dados/02-dados-demo.sql:ro
+      - ./db/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
+      - ./certs/db-af.crt:/tls/server.crt:ro      # o mesmo certificado serve os 2 nós da região (SAN: db-af e db-af-rep)
+      - ./certs/db-af.key:/tls/server.key:ro
+      - ./certs/ca.crt:/tls/ca.crt:ro
+      - db-af-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gsc -d banco"]
+      interval: 3s
+      timeout: 2s
+      retries: 40
+    networks:
+      gsc-net:
+        ipv4_address: 172.28.0.33
+
+  db-af-rep:
+    image: postgres:16-alpine
+    container_name: db-af-rep
+    hostname: db-af-rep
+    # Nó RÉPLICA do fragmento África: TLS, 2PC activo, streaming replication (ver db/arranque.sh)
+    entrypoint: ["sh", "/arranque.sh"]
+    environment:
+      POSTGRES_USER: gsc
+      POSTGRES_PASSWORD: gsc_pass
+      POSTGRES_DB: banco
+      BANCO_VAZIO: ${BANCO_VAZIO:-0}     # 1 = arrancar sem contas
+      MODO: ${MODO_DB_AF_REP:-replica}       # primario | replica (só conta quando a pasta de dados está vazia)
+      ORIGEM: ${ORIGEM_DB_AF_REP:-db-af}  # de onde a réplica copia os dados
+    volumes:
+      - ./db/arranque.sh:/arranque.sh:ro
+      - ./db/af/01-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro     # estrutura (só num primário novo)
+      - ./db/carregar-dados.sh:/docker-entrypoint-initdb.d/02-carregar-dados.sh:ro  # dados demo (se BANCO_VAZIO!=1)
+      - ./db/af/02-dados-demo.sql:/dados/02-dados-demo.sql:ro
+      - ./db/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
+      - ./certs/db-af.crt:/tls/server.crt:ro      # o mesmo certificado serve os 2 nós da região (SAN: db-af e db-af-rep)
+      - ./certs/db-af.key:/tls/server.key:ro
+      - ./certs/ca.crt:/tls/ca.crt:ro
+      - db-af-rep-data:/var/lib/postgresql/data
+    depends_on:
+      db-af:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gsc -d banco"]
+      interval: 3s
+      timeout: 2s
+      retries: 40
+    networks:
+      gsc-net:
+        ipv4_address: 172.28.0.36
+
+  # ---------- NÓS DE APLICAÇÃO (HTTPS) ----------
+  api-1:
+    build: ./services/api
+    container_name: api-1
+    hostname: api-1
+    restart: unless-stopped              # se o processo morrer, o Docker volta a arrancá-lo
+    # Nomes dos nós fixos em /etc/hosts: se um contentor cair (ex.: db-eu), o nome dele deixa de existir
+    # no DNS do Docker e cada consulta ficaria pendurada, a bloquear as threads de DNS do Node.js e a
+    # atrasar os pedidos aos nós SAUDÁVEIS (auth, api-2). Com os IPs fixos, a falha fica isolada.
+    extra_hosts:
+      - "db-eu:172.28.0.31"
+      - "db-am:172.28.0.32"
+      - "db-af:172.28.0.33"
+      - "db-eu-rep:172.28.0.34"
+      - "db-am-rep:172.28.0.35"
+      - "db-af-rep:172.28.0.36"
+      - "orquestrador:172.28.0.60"
+      - "auth:172.28.0.20"
+      - "legacy-bank:172.28.0.40"
+      - "nfs-server:172.28.0.50"
+      - "api-1:172.28.0.11"
+      - "api-2:172.28.0.12"
+    environment:
+      UV_THREADPOOL_SIZE: "16"           # mais threads para DNS/TLS/ficheiros (o padrão do Node é 4)
+      NODE_NAME: api-1
+      PEERS: api-2:3000
+      AUDIT_DIR: /audit
+      DB_EU_HOST: db-eu
+      DB_AM_HOST: db-am
+      DB_AF_HOST: db-af
+      DB_EU_REP: db-eu-rep               # réplicas: assumem se o primário da região cair (failover)
+      DB_AM_REP: db-am-rep
+      DB_AF_REP: db-af-rep
+      HMAC_MASTER: ${HMAC_MASTER}       # lido do ficheiro .env
+      LEGACY_URL: https://legacy-bank:8443
+      LEGACY_SECRET: ${LEGACY_SECRET}
+    volumes:
+      - audit-nfs:/audit                 # pasta /audit vem do servidor NFS
+      # só os ficheiros de que este nó precisa (princípio do menor privilégio)
+      - ./certs/ca.crt:/certs/ca.crt:ro
+      - ./certs/api-1.crt:/certs/api-1.crt:ro
+      - ./certs/api-1.key:/certs/api-1.key:ro
+      - ./certs/jwt-public.pem:/certs/jwt-public.pem:ro
+    depends_on:
+      nfs-server:
+        condition: service_healthy
+      db-eu:
+        condition: service_healthy
+      db-am:
+        condition: service_healthy
+      db-af:
+        condition: service_healthy
+    ports:
+      - "3001:3000"
+    networks:
+      gsc-net:
+        ipv4_address: 172.28.0.11
+
+  api-2:
+    build: ./services/api
+    container_name: api-2
+    hostname: api-2
+    restart: unless-stopped              # se o processo morrer, o Docker volta a arrancá-lo
+    # Nomes dos nós fixos em /etc/hosts: se um contentor cair (ex.: db-eu), o nome dele deixa de existir
+    # no DNS do Docker e cada consulta ficaria pendurada, a bloquear as threads de DNS do Node.js e a
+    # atrasar os pedidos aos nós SAUDÁVEIS (auth, api-2). Com os IPs fixos, a falha fica isolada.
+    extra_hosts:
+      - "db-eu:172.28.0.31"
+      - "db-am:172.28.0.32"
+      - "db-af:172.28.0.33"
+      - "db-eu-rep:172.28.0.34"
+      - "db-am-rep:172.28.0.35"
+      - "db-af-rep:172.28.0.36"
+      - "orquestrador:172.28.0.60"
+      - "auth:172.28.0.20"
+      - "legacy-bank:172.28.0.40"
+      - "nfs-server:172.28.0.50"
+      - "api-1:172.28.0.11"
+      - "api-2:172.28.0.12"
+    environment:
+      UV_THREADPOOL_SIZE: "16"           # mais threads para DNS/TLS/ficheiros (o padrão do Node é 4)
+      NODE_NAME: api-2
+      PEERS: api-1:3000
+      AUDIT_DIR: /audit
+      DB_EU_HOST: db-eu
+      DB_AM_HOST: db-am
+      DB_AF_HOST: db-af
+      DB_EU_REP: db-eu-rep               # réplicas: assumem se o primário da região cair (failover)
+      DB_AM_REP: db-am-rep
+      DB_AF_REP: db-af-rep
+      HMAC_MASTER: ${HMAC_MASTER}       # lido do ficheiro .env
+      LEGACY_URL: https://legacy-bank:8443
+      LEGACY_SECRET: ${LEGACY_SECRET}
+    volumes:
+      - audit-nfs:/audit                 # pasta /audit vem do servidor NFS
+      # só os ficheiros de que este nó precisa (princípio do menor privilégio)
+      - ./certs/ca.crt:/certs/ca.crt:ro
+      - ./certs/api-2.crt:/certs/api-2.crt:ro
+      - ./certs/api-2.key:/certs/api-2.key:ro
+      - ./certs/jwt-public.pem:/certs/jwt-public.pem:ro
+    depends_on:
+      nfs-server:
+        condition: service_healthy
+      db-eu:
+        condition: service_healthy
+      db-am:
+        condition: service_healthy
+      db-af:
+        condition: service_healthy
+    ports:
+      - "3002:3000"
+    networks:
+      gsc-net:
+        ipv4_address: 172.28.0.12
+
+# ---------- VOLUMES ----------
+
+  # ------------------------------------------------------------
+  # orquestrador — único nó com acesso ao Docker, para a consola simular falhas
+  # (desligar/ligar nós, derrubar um datacenter, repor réplicas). Sem portas publicadas;
+  # só aceita pedidos assinados pelas APIs e só mexe numa lista fixa de contentores.
+  # ------------------------------------------------------------
+  orquestrador:
+    build: ./services/orquestrador
+    container_name: orquestrador
+    hostname: orquestrador
+    environment:
+      HMAC_MASTER: ${HMAC_MASTER}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
+    networks:
+      gsc-net:
+        ipv4_address: 172.28.0.60
+
+volumes:
+  nfs-exports: {}
+  auth-data: {}
+  db-eu-data: {}
+  db-eu-rep-data:
+  db-am-data: {}
+  db-am-rep-data:
+  db-af-data: {}
+  db-af-rep-data:
+  audit-nfs:
+    driver: local
+    driver_opts:
+      type: nfs
+      o: "addr=172.28.0.50,rw,nfsvers=4"
+      device: ":/"
+
+# ---------- REDE ----------
+networks:
+  gsc-net:
+    name: gsc-net
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16
+          gateway: 172.28.0.1

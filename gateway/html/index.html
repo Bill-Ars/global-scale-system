@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Global-Scale-System</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%2338D4FF'/><stop offset='1' stop-color='%231E4FE0'/></linearGradient></defs><circle cx='16' cy='16' r='15' fill='url(%23g)'/><path d='M8 13h16L16 8zM10 14v7M14 14v7M18 14v7M22 14v7M8 23h16' stroke='white' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="styles.css?v=22">
+</head>
+<body>
+<div class="cena" aria-hidden="true">
+  <div class="aurora a1"></div><div class="aurora a2"></div><div class="aurora a3"></div>
+  <img class="fundo-globo" src="fundo-globo.svg" alt="">
+  <div class="grelha"></div>
+  <svg class="grafico" viewBox="0 0 1200 420" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="g-b0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#60A5FA" stop-opacity=".85"/><stop offset="1" stop-color="#60A5FA" stop-opacity=".06"/></linearGradient><linearGradient id="g-b1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38BDF8" stop-opacity=".85"/><stop offset="1" stop-color="#38BDF8" stop-opacity=".06"/></linearGradient><linearGradient id="g-b2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#818CF8" stop-opacity=".85"/><stop offset="1" stop-color="#818CF8" stop-opacity=".06"/></linearGradient><linearGradient id="g-b3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B6BFF" stop-opacity=".85"/><stop offset="1" stop-color="#3B6BFF" stop-opacity=".06"/></linearGradient>
+      <linearGradient id="gr-linha" x1="0" x2="1"><stop offset="0" stop-color="#FF7A1A" stop-opacity="0"/><stop offset=".25" stop-color="#FF7A1A"/><stop offset="1" stop-color="#FFC15E"/></linearGradient>
+      <linearGradient id="gr-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF8A2B" stop-opacity=".20"/><stop offset="1" stop-color="#FF8A2B" stop-opacity="0"/></linearGradient>
+    </defs>
+    <g class="barras"><rect class="b0" x="70" y="360" width="26" height="40" rx="4"/><rect class="b1" x="132" y="324" width="26" height="76" rx="4"/><rect class="b2" x="194" y="342" width="26" height="58" rx="4"/><rect class="b3" x="256" y="318" width="26" height="82" rx="4"/><rect class="b0" x="318" y="282" width="26" height="118" rx="4"/><rect class="b1" x="380" y="300" width="26" height="100" rx="4"/><rect class="b2" x="442" y="276" width="26" height="124" rx="4"/><rect class="b3" x="504" y="240" width="26" height="160" rx="4"/><rect class="b0" x="566" y="258" width="26" height="142" rx="4"/><rect class="b1" x="628" y="234" width="26" height="166" rx="4"/><rect class="b2" x="690" y="198" width="26" height="202" rx="4"/><rect class="b3" x="752" y="216" width="26" height="184" rx="4"/><rect class="b0" x="814" y="192" width="26" height="208" rx="4"/><rect class="b1" x="876" y="156" width="26" height="244" rx="4"/><rect class="b2" x="938" y="174" width="26" height="226" rx="4"/><rect class="b3" x="1000" y="150" width="26" height="250" rx="4"/><rect class="b0" x="1062" y="114" width="26" height="286" rx="4"/><rect class="b1" x="1124" y="132" width="26" height="268" rx="4"/></g>
+    <path d="M0 395 C 260 385, 480 350, 680 290 S 1010 150, 1150 40 L1200 420 L0 420 Z" fill="url(#gr-area)"/>
+    <path class="seta" d="M0 395 C 260 385, 480 350, 680 290 S 1010 150, 1150 40" fill="none" stroke="url(#gr-linha)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M1112 46 L1158 32 L1146 78" fill="none" stroke="#FFC15E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <g fill="#FFB547"><circle cx="680" cy="290" r="5"/><circle cx="930" cy="185" r="5"/><circle cx="420" cy="362" r="4"/></g>
+  </svg>
+</div>
+
+<!-- ============ LOGIN ============ -->
+<section id="ecra-login" class="login">
+  <div class="login-arte" aria-hidden="true">
+    <div class="orbita">
+      <div class="anel anel-1"></div><div class="anel anel-2"></div><div class="anel anel-3"></div>
+      <div class="orbita-roda"><div class="moeda" style="--a:0deg"><span><svg class="ic-moeda" aria-hidden="true"><use href="icones.svg#i-dollar-sign"/></svg></span></div><div class="moeda" style="--a:36deg"><span><svg class="ic-moeda" aria-hidden="true"><use href="icones.svg#i-credit-card"/></svg></span></div><div class="moeda" style="--a:72deg"><span><svg class="ic-moeda" aria-hidden="true"><use href="icones.svg#i-euro"/></svg></span></div><div class="moeda" style="--a:108deg"><span><svg class="ic-moeda" aria-hidden="true"><use href="icones.svg#i-arrow-left-right"/></svg></span></div><div class="moeda" style="--a:144deg"><span><b>MT</b></span></div><div class="moeda" style="--a:180deg"><span><svg class="ic-moeda" aria-hidden="true"><use href="icones.svg#i-shield-check"/></svg></span></div><div class="moeda" style="--a:216deg"><span><svg class="ic-moeda" aria-hidden="true"><use href="icones.svg#i-pound-sterling"/></svg></span></div><div class="moeda" style="--a:252deg"><span><svg class="ic-moeda" aria-hidden="true"><use href="icones.svg#i-wallet"/></svg></span></div><div class="moeda" style="--a:288deg"><span><svg class="ic-moeda" aria-hidden="true"><use href="icones.svg#i-chart-line"/></svg></span></div><div class="moeda" style="--a:324deg"><span><svg class="ic-moeda" aria-hidden="true"><use href="icones.svg#i-globe"/></svg></span></div></div>
+      <div class="emblema"><svg class="ic-emblema" aria-hidden="true"><use href="icones.svg#i-landmark"/></svg></div>
+      <span class="ponto p1"></span><span class="ponto p2"></span><span class="ponto p3"></span>
+    </div>
+    <div class="login-lema">
+      <h2 id="lema-titulo">Transacções internacionais<br>distribuídas e resilientes.</h2>
+      <p id="lema-texto">3 fragmentos de dados · 2PC com recuperação · TLS em todos os canais · JWT descentralizado</p>
+    </div>
+  </div>
+  <div class="login-painel">
+    <div class="marca"><span class="marca-logo"><svg class="ic" aria-hidden="true"><use href="icones.svg#i-landmark"/></svg></span><div><strong>Global-Scale-System</strong><small id="login-painel-marca">Internet Banking</small></div></div>
+    <h1 id="login-titulo">Bem-vindo ao seu banco</h1>
+    <p class="subtle" id="login-sub">Aceda à sua conta com o utilizador e a palavra-passe que escolheu ao abrir conta.</p>
+    <form id="form-login" autocomplete="off">
+      <input type="hidden" name="portal" value="CLIENTE">
+      <label>Utilizador<span class="campo"><svg class="ic-campo" aria-hidden="true"><use href="icones.svg#i-user"/></svg><input name="utilizador" required placeholder="o seu utilizador"></span></label>
+      <label>Palavra-passe<span class="campo"><svg class="ic-campo" aria-hidden="true"><use href="icones.svg#i-lock"/></svg><input name="password" type="password" required placeholder="••••••"></span></label>
+      <label id="lbl-agencia" hidden>Agência / balcão
+        <select name="agencia"><option>Maputo — Sede</option><option>Beira</option><option>Nampula</option><option>Lisboa</option><option>Nova Iorque</option></select>
+      </label>
+      <button class="btn btn-primario" type="submit">Entrar</button>
+      <p id="login-erro" class="erro-msg" hidden></p>
+      <p class="subtle" id="nota-funcionario" hidden style="font-size:12.5px;margin-top:12px">O seu papel (balcão, técnico, auditor) é atribuído pelo administrador e aplicado automaticamente. Credenciais pessoais e intransmissíveis — o acesso fica registado na auditoria.</p>
+    </form>
+    <p class="troca" id="troca-registo">Ainda não é cliente? <a id="ir-registo">Abrir conta online</a></p>
+    <form id="form-registo" hidden autocomplete="off">
+      <h2 style="font-size:20px;margin:6px 0 14px">Abrir conta</h2>
+      <label>Nome completo<input name="nome" required placeholder="ex.: Bill Ndayisaba"></label>
+      <div class="grelha-2">
+        <label>Cidade<input name="cidade" required placeholder="ex.: Maputo"></label>
+        <label>Região
+          <select name="regiao"><option value="AF">África · MZN</option><option value="EU">Europa · EUR</option><option value="AM">América · USD</option></select>
+        </label>
+      </div>
+      <div class="grelha-2">
+        <label>Utilizador<input name="utilizador" required pattern="[a-z0-9._-]{3,20}" placeholder="minúsculas"></label>
+        <label>Palavra-passe<input name="password" type="password" required minlength="6"></label>
+      </div>
+      <button class="btn btn-primario" type="submit">Criar conta</button>
+      <p class="troca"><a id="ir-login">← Voltar ao login</a></p>
+      <p id="registo-erro" class="erro-msg" hidden></p>
+    </form>
+    <details class="demo">
+      <summary>Contas de demonstração (apenas para testes)</summary>
+      <div class="demo-lista">
+        <button data-u="lurdes" data-p="lurdes123" data-portal="CLIENTE"><b>lurdes</b><small>Cliente · AF-001 Maputo</small></button>
+        <button data-u="ana" data-p="ana123" data-portal="CLIENTE"><b>ana</b><small>Cliente · EU-001 Lisboa</small></button>
+        <button data-u="john" data-p="john123" data-portal="CLIENTE"><b>john</b><small>Cliente · AM-001 Nova Iorque</small></button>
+        <button data-u="operador" data-p="op123" data-portal="FUNCIONARIO"><b>operador</b><small>Administrador</small></button>
+        <button data-u="balcao" data-p="balcao123" data-portal="FUNCIONARIO"><b>balcao</b><small>Funcionário de balcão</small></button>
+        <button data-u="tecnico" data-p="tecnico123" data-portal="FUNCIONARIO"><b>tecnico</b><small>Técnico de TI</small></button>
+        <button data-u="auditor" data-p="auditor123" data-portal="FUNCIONARIO"><b>auditor</b><small>Auditor</small></button>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ============ APLICAÇÃO ============ -->
+<section id="ecra-app" class="app" hidden>
+  <aside class="lateral">
+    <div class="marca"><span class="marca-logo"><svg class="ic" aria-hidden="true"><use href="icones.svg#i-landmark"/></svg></span><div><strong>Global-Scale-System</strong><small>Consola de Operações</small></div></div>
+    <nav id="nav">
+      <a data-vista="conta" data-curto="Conta" data-papeis="CLIENTE"><svg class="ic" aria-hidden="true"><use href="icones.svg#i-wallet"/></svg><span>A minha conta</span></a>
+      <a data-vista="infra" data-curto="Infra" data-papeis="OPERADOR,TECNICO"><svg class="ic" aria-hidden="true"><use href="icones.svg#i-network"/></svg><span>Infraestrutura</span></a>
+      <a data-vista="contas" data-curto="Contas" data-papeis="OPERADOR,BALCAO,AUDITOR"><svg class="ic" aria-hidden="true"><use href="icones.svg#i-coins"/></svg><span>Contas</span></a>
+      <a data-vista="transferir" data-curto="Transferir" data-papeis="OPERADOR,BALCAO,CLIENTE"><svg class="ic" aria-hidden="true"><use href="icones.svg#i-arrow-left-right"/></svg><span>Transferência 2PC</span></a>
+      <a data-vista="parceiro" data-curto="Parceiro" data-papeis="OPERADOR,BALCAO,CLIENTE"><svg class="ic" aria-hidden="true"><use href="icones.svg#i-building-2"/></svg><span>Banco parceiro</span></a>
+      <a data-vista="pagamentos" data-curto="Pagar" data-papeis="OPERADOR,BALCAO,CLIENTE"><svg class="ic" aria-hidden="true"><use href="icones.svg#i-receipt"/></svg><span>Pagamentos</span></a>
+      <a data-vista="levantar" data-curto="Levantar" data-papeis="CLIENTE"><svg class="ic" aria-hidden="true"><use href="icones.svg#i-hand-coins"/></svg><span>Levantar dinheiro</span></a>
+      <a data-vista="extrato" data-curto="Extracto" data-papeis="OPERADOR,BALCAO,AUDITOR,CLIENTE"><svg class="ic" aria-hidden="true"><use href="icones.svg#i-file-text"/></svg><span>Extracto</span></a>
+      <a data-vista="fila" data-curto="Fila" data-papeis="OPERADOR,BALCAO,TECNICO,AUDITOR"><svg class="ic" aria-hidden="true"><use href="icones.svg#i-hourglass"/></svg><span>Fila de operações</span></a>
+      <a data-vista="clientes" data-curto="Clientes" data-papeis="OPERADOR,BALCAO,AUDITOR"><svg class="ic" aria-hidden="true"><use href="icones.svg#i-users"/></svg><span>Clientes</span></a>
+      <a data-vista="funcionarios" data-curto="Equipa" data-papeis="OPERADOR"><svg class="ic" aria-hidden="true"><use href="icones.svg#i-id-card"/></svg><span>Funcionários</span></a>
+      <a data-vista="auditoria" data-curto="Auditoria" data-papeis="OPERADOR,AUDITOR,TECNICO"><svg class="ic" aria-hidden="true"><use href="icones.svg#i-scroll-text"/></svg><span>Auditoria</span></a>
+      <a data-vista="seguranca" data-curto="Segurança"><svg class="ic" aria-hidden="true"><use href="icones.svg#i-shield-check"/></svg><span>Segurança</span></a>
+    </nav>
+    <div class="lateral-rodape">
+      <label class="seletor-no">Nó de entrada
+        <select id="seletor-no">
+          <option value="api">Automático (gateway balanceia)</option>
+          <option value="n1">Forçar api-1</option>
+          <option value="n2">Forçar api-2</option>
+        </select>
+      </label>
+      <div class="servido"><span class="pulso"></span>servido por <b id="servido-por">—</b></div>
+      <small id="via-no">via gateway Nginx · HTTPS</small>
+    </div>
+  </aside>
+
+  <main>
+    <header class="topo">
+      <div><h1 id="titulo-vista">Infraestrutura</h1><p id="sub-vista" class="subtle"></p></div>
+      <div class="utilizador">
+        <div class="avatar" id="avatar">?</div>
+        <div><b id="u-nome">—</b><small id="u-papel">—</small></div>
+        <button class="btn btn-fantasma" id="btn-sair"><svg class="ic" aria-hidden="true"><use href="icones.svg#i-log-out"/></svg>Sair</button>
+      </div>
+    </header>
+
+    <!-- A MINHA CONTA (cliente) -->
+    <div class="vista" id="v-conta" hidden>
+      <div class="duas-col">
+        <div class="cartao saldo-cartao" id="conta-resumo"></div>
+        <div class="cartao"><h3>Últimos movimentos</h3><div id="conta-movimentos"></div><div id="conta-fila"></div></div>
+      </div>
+    </div>
+
+    <!-- INFRAESTRUTURA -->
+    <div class="vista" id="v-infra">
+      <div class="kpis" id="kpis"></div>
+      <div class="cartao simulador" id="simulador" data-papeis="OPERADOR,TECNICO"></div>
+      <div class="mapa" id="mapa"></div>
+      <div class="cartao" id="pendentes-infra" data-papeis="OPERADOR,TECNICO" style="margin-top:18px"></div>
+      <p class="nota">Actualizado a cada 3 s. Os botões de cada nó e o painel "Simular falhas" desligam e ligam contentores através do nó interno <code>orquestrador</code>; também pode usar <code>docker stop</code> no terminal.</p>
+    </div>
+
+    <!-- CONTAS -->
+    <div class="vista" id="v-contas" hidden>
+      <div class="cartao tesouraria" id="tesouraria"></div>
+      <div class="fragmentos" id="fragmentos"></div>
+    </div>
+
+    <!-- TRANSFERIR -->
+    <div class="vista" id="v-transferir" hidden>
+      <div class="duas-col">
+        <form class="cartao" id="form-tx">
+          <h3>Nova transferência</h3>
+          <label>Conta de origem<select name="origem" id="tx-origem"></select></label>
+          <label>Conta de destino<select name="destino" id="tx-destino"></select></label>
+          <label>Valor <span class="subtle" id="tx-moeda"></span><input name="valor" type="number" step="0.01" min="0.01" required value="6390"></label>
+          <div class="conversao" id="tx-conversao"></div>
+          <details class="avancado" data-papeis="OPERADOR">
+            <summary>Simulação de falhas (operador)</summary>
+            <label>Falha do coordenador
+              <select name="falha">
+                <option value="">Nenhuma</option>
+                <option value="ANTES_DA_DECISAO">Morre ANTES da decisão (→ presumed abort)</option>
+                <option value="DEPOIS_DA_DECISAO">Morre DEPOIS da decisão (→ recuperação COMMIT)</option>
+              </select>
+            </label>
+            <label>Pausa entre fases: <b id="pausa-val">0 s</b><input name="pausa_ms" type="range" min="0" max="20000" step="1000" value="0"></label>
+            <p class="subtle">Com pausa, corra <code>docker stop db-am</code> durante a espera.</p>
+          </details>
+          <button class="btn btn-primario" type="submit">Executar transferência</button>
+        </form>
+        <div class="cartao" id="tx-resultado">
+          <h3>Protocolo Two-Phase Commit</h3>
+          <div class="vazio">Execute uma transferência para ver as fases do protocolo em tempo real.</div>
+        </div>
+      </div>
+      <div class="cartao" id="pendentes" data-papeis="OPERADOR"></div>
+    </div>
+
+    <!-- PARCEIRO -->
+    <div class="vista" id="v-parceiro" hidden>
+      <div class="duas-col">
+        <div>
+          <div class="cartao" id="parceiro-contas" data-papeis="OPERADOR"></div>
+          <form class="cartao" id="form-saga">
+            <h3>Transferência para o banco parceiro <span class="etiqueta">Saga</span></h3>
+            <label>Conta de origem<select name="origem" id="saga-origem"></select></label>
+            <label>Conta no banco parceiro<select name="conta_parceiro">
+              <option value="PB-001">PB-001 · Thabo Nkosi (Joanesburgo)</option>
+              <option value="PB-002">PB-002 · Fatima Ali (Nairobi)</option>
+              <option value="PB-003">PB-003 · Kwame Mensah (Acra)</option>
+              <option value="PB-999">PB-999 · conta inexistente (força compensação)</option>
+            </select></label>
+            <label>Valor<input name="valor" type="number" step="0.01" min="0.01" required value="6390"></label>
+            <label class="check" data-papeis="OPERADOR"><input type="checkbox" name="simular_falha"> Simular falha do mainframe</label>
+            <button class="btn btn-primario" type="submit">Enviar (JSON → XML)</button>
+          </form>
+        </div>
+        <div class="cartao" id="saga-resultado">
+          <h3>Execução da Saga</h3>
+          <div class="vazio">T1 debita localmente · T2 credita no sistema Java via XML · C1 compensa se T2 falhar.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLIENTES (operador) -->
+    <div class="vista" id="v-clientes" hidden>
+      <div class="duas-col">
+        <div>
+          <form class="cartao" id="form-balcao" autocomplete="off" data-papeis="OPERADOR,BALCAO">
+            <h3>Abrir conta ao balcão <span class="etiqueta">Saga: conta + utilizador</span></h3>
+            <label>Nome completo<input name="nome" required></label>
+            <div class="grelha-2">
+              <label>Cidade<input name="cidade" required></label>
+              <label>Região<select name="regiao"><option value="AF">África · MZN</option><option value="EU">Europa · EUR</option><option value="AM">América · USD</option></select></label>
+            </div>
+            <div class="grelha-2">
+              <label>Utilizador<input name="utilizador" required pattern="[a-z0-9._-]{3,20}"></label>
+              <label>Palavra-passe inicial<input name="password" required minlength="6" value="cliente123"></label>
+            </div>
+            <div class="grelha-2">
+              <label>Depósito inicial (opcional)<input name="deposito_inicial" type="number" step="0.01" min="0" value="0" class="conv-valor"></label>
+              <label>Moeda entregue<select name="moeda_deposito" class="conv-moeda"><option value="MZN">MZN · Metical</option><option value="USD">USD · Dólar</option><option value="EUR">EUR · Euro</option><option value="ZAR">ZAR · Rand</option><option value="GBP">GBP · Libra</option></select></label>
+            </div>
+            <div class="conversao conv-saida"></div>
+            <button class="btn btn-primario" type="submit">Abrir conta</button>
+            <div id="balcao-res"></div>
+          </form>
+          <form class="cartao" id="form-deposito" data-papeis="OPERADOR,BALCAO" data-tipo="depositar" autocomplete="off">
+            <h3>Depósito ao balcão <span class="etiqueta">numerário · 5 moedas</span></h3>
+            <label>Conta a creditar<select name="conta" id="dep-conta" class="conv-conta"></select></label>
+            <div class="segmentos" role="radiogroup" aria-label="Quem deposita">
+              <label><input type="radio" name="quem" value="titular" checked><span>O próprio titular</span></label>
+              <label><input type="radio" name="quem" value="terceiro"><span>Outra pessoa</span></label>
+            </div>
+            <div class="grelha-2 so-terceiro" hidden>
+              <label>Nome de quem deposita<input name="depositante" placeholder="nome completo"></label>
+              <label>Nº do BI / passaporte<input name="documento" placeholder="ex.: 110100123456B"></label>
+            </div>
+            <div class="grelha-2">
+              <label>Valor entregue<input name="valor" type="number" step="0.01" min="0.01" required value="100" class="conv-valor"></label>
+              <label>Moeda das notas<select name="moeda" class="conv-moeda"><option value="MZN">MZN · Metical</option><option value="USD">USD · Dólar</option><option value="EUR">EUR · Euro</option><option value="ZAR">ZAR · Rand</option><option value="GBP">GBP · Libra</option></select></label>
+            </div>
+            <div class="conversao conv-saida"></div>
+            <label class="so-origem" hidden>Origem dos fundos <span class="subtle">· obrigatória a partir de 1000 USD</span>
+              <select name="origem"><option value="">— escolha —</option><option>Salário</option><option>Poupanças</option><option>Venda de bens</option><option>Negócio próprio</option><option>Remessa do exterior</option><option>Herança ou doação</option></select></label>
+            <button class="btn btn-primario" type="submit">Verificar depósito</button>
+            <div class="op-confirmar" hidden></div>
+            <div class="op-res"></div>
+          </form>
+          <form class="cartao" id="form-levantamento" data-papeis="OPERADOR,BALCAO" data-tipo="levantar" autocomplete="off">
+            <h3>Levantamento ao balcão <span class="etiqueta">identificação obrigatória</span></h3>
+            <label>Conta a debitar<select name="conta" id="lev-conta" class="conv-conta"></select></label>
+            <div class="segmentos" role="radiogroup" aria-label="Forma de levantamento">
+              <label><input type="radio" name="metodo" value="PIN" checked><span>Titular presente</span></label>
+              <label><input type="radio" name="metodo" value="CODIGO"><span>Com código</span></label>
+            </div>
+            <div class="so-pin">
+              <div class="grelha-2">
+                <label>Valor a entregar<input name="valor" type="number" step="0.01" min="0.01" value="50" class="conv-valor"></label>
+                <label>Moeda das notas<select name="moeda" class="conv-moeda"><option value="MZN">MZN · Metical</option><option value="USD">USD · Dólar</option><option value="EUR">EUR · Euro</option><option value="ZAR">ZAR · Rand</option><option value="GBP">GBP · Libra</option></select></label>
+              </div>
+              <div class="conversao conv-saida"></div>
+              <label class="caixa-verif"><input type="checkbox" name="documento_conferido"><span>Conferi o documento de identificação do titular (BI ou passaporte)</span></label>
+            </div>
+            <div class="so-codigo" hidden>
+              <label>Código de levantamento<input name="codigo" inputmode="numeric" maxlength="7" placeholder="6 dígitos" class="input-codigo"></label>
+              <p class="subtle nota-campo">O cliente gera o código no Internet Banking, em "Levantar dinheiro". O valor é o que ele reservou.</p>
+            </div>
+            <button class="btn btn-primario" type="submit">Verificar levantamento</button>
+            <div class="op-confirmar" hidden></div>
+            <div class="op-res"></div>
+          </form>
+        </div>
+        <div class="cartao"><h3>Clientes do banco <span class="etiqueta" id="n-clientes"></span></h3><div id="lista-clientes"></div></div>
+      </div>
+    </div>
+
+    <!-- LEVANTAR (cliente): códigos de levantamento sem cartão -->
+    <div class="vista" id="v-levantar" hidden>
+      <div class="duas-col">
+        <form class="cartao" id="form-codigo" autocomplete="off">
+          <h3>Levantamento com código</h3>
+          <p class="subtle nota-campo">Gere um código e levante em qualquer balcão Global-Scale-System, sem cartão. Pode também enviá-lo a alguém de confiança para levantar por si.</p>
+          <label>Valor a levantar <span id="cod-moeda" class="subtle"></span><input name="valor" type="number" step="0.01" min="1" required value="1000"></label>
+          <button class="btn btn-primario" type="submit">Gerar código</button>
+          <div id="cod-res"></div>
+        </form>
+        <div class="cartao">
+          <h3>Códigos activos</h3>
+          <div id="cod-lista"></div>
+          <ol class="passos-lista">
+            <li>Gere o código com o valor que quer levantar. O valor fica reservado.</li>
+            <li>No balcão, diga a conta e o código à funcionária (ou quem enviou o código diz).</li>
+            <li>A funcionária confirma e entrega o dinheiro. O código só funciona uma vez e expira em 30 minutos.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGAMENTOS -->
+    <div class="vista" id="v-pagamentos" hidden>
+      <div class="duas-col">
+        <form class="cartao" id="form-pagamento" autocomplete="off">
+          <h3>Pagamento de serviços</h3>
+          <label>Conta a debitar<select name="conta" id="pag-conta"></select></label>
+          <label>Entidade<select name="entidade" id="pag-entidade"></select></label>
+          <label><span id="pag-rotulo">Referência</span><input name="referencia" id="pag-ref" required></label>
+          <p class="subtle" id="pag-ajuda" style="margin:-8px 0 14px;font-size:12.5px"></p>
+          <label>Valor <span id="pag-moeda" class="subtle"></span><input name="valor" type="number" step="0.01" min="0.01" required value="500"></label>
+          <button class="btn btn-primario" type="submit">Continuar</button>
+        </form>
+        <div class="cartao" id="pag-resultado"><h3>Comprovativo</h3><div class="vazio">Escolha a entidade, a referência e o valor.</div></div>
+      </div>
+    </div>
+
+    <!-- EXTRACTO -->
+    <div class="vista" id="v-extrato" hidden>
+      <form class="cartao filtros-extrato" id="form-extrato">
+        <label id="ext-conta-lbl">Conta<select name="conta" id="ext-conta"></select></label>
+        <label>De<input name="de" type="date"></label>
+        <label>Até<input name="ate" type="date"></label>
+        <button class="btn" type="submit">Ver extracto</button>
+        <button class="btn btn-primario" type="button" id="btn-pdf"><svg class="ic" aria-hidden="true"><use href="icones.svg#i-download"/></svg>Descarregar PDF</button>
+      </form>
+      <div class="cartao" id="ext-resultado"><div class="vazio">Escolha o período e carregue em "Ver extracto".</div></div>
+    </div>
+
+    <!-- FILA DE OPERAÇÕES -->
+    <div class="vista" id="v-fila" hidden>
+      <div class="cartao">
+        <h3>Operações em fila <span class="etiqueta">NFS /audit/fila</span></h3>
+        <p class="subtle" style="margin-bottom:14px">Quando o fragmento de uma região está em baixo, as operações não são recusadas: ficam aqui e são executadas automaticamente quando o nó volta (store-and-forward).</p>
+        <div id="fila-lista"></div>
+      </div>
+    </div>
+
+    <!-- FUNCIONÁRIOS (administrador) -->
+    <div class="vista" id="v-funcionarios" hidden>
+      <div class="duas-col">
+        <form class="cartao" id="form-funcionario" autocomplete="off">
+          <h3>Registar funcionário</h3>
+          <label>Nome completo<input name="nome" required placeholder="ex.: Carla Mondlane"></label>
+          <label>Papel
+            <select name="papel" id="func-papel">
+              <option value="BALCAO">Balcão — atende clientes, abre contas, deposita e levanta</option>
+              <option value="TECNICO">Técnico de TI — infraestrutura e transacções presas (sem saldos)</option>
+              <option value="AUDITOR">Auditor — só leitura: auditoria, contas e logs</option>
+            </select>
+          </label>
+          <div class="conversao" id="func-desc"></div>
+          <div class="grelha-2">
+            <label>Utilizador<input name="utilizador" required pattern="[a-z0-9._-]{3,20}" placeholder="minúsculas"></label>
+            <label>Palavra-passe inicial<input name="password" required minlength="6" value="funcionario123"></label>
+          </div>
+          <button class="btn btn-primario" type="submit">Registar funcionário</button>
+          <div id="func-res" style="margin-top:12px"></div>
+        </form>
+        <div class="cartao"><h3>Funcionários do banco <span class="etiqueta" id="n-func"></span></h3><div id="lista-func"></div></div>
+      </div>
+    </div>
+
+    <!-- AUDITORIA -->
+    <div class="vista" id="v-auditoria" hidden>
+      <div class="duas-col">
+        <div class="cartao" data-papeis="OPERADOR,AUDITOR"><h3>Log de auditoria <span class="etiqueta">NFS /audit/auditoria.log</span></h3><div id="audit-lista" class="log"></div></div>
+        <div class="cartao" data-papeis="OPERADOR,TECNICO,AUDITOR"><h3>Log do coordenador 2PC <span class="etiqueta">NFS /audit/2pc.log</span></h3><div id="log2pc" class="log"></div></div>
+      </div>
+    </div>
+
+    <!-- SEGURANÇA -->
+    <div class="vista" id="v-seguranca" hidden>
+      <div class="duas-col">
+        <div class="cartao">
+          <h3>O seu token JWT</h3>
+          <div id="jwt"></div>
+        </div>
+        <div class="cartao">
+          <h3>Demonstração de ataques</h3>
+          <p class="subtle">Cada botão envia um pedido real e malicioso à API. A resposta do servidor aparece abaixo.</p>
+          <div class="ataques">
+            <button class="btn" data-ataque="semtoken">Pedido sem token</button>
+            <button class="btn" data-ataque="forjado">Token forjado (papel → OPERADOR)</button>
+            <button class="btn" data-ataque="adulterado">Mensagem adulterada</button>
+            <button class="btn" data-ataque="replay">Ataque de replay</button>
+            <button class="btn" data-ataque="antigo">Pedido expirado</button>
+          </div>
+          <div id="ataque-res" class="log"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</section>
+
+<div id="toast" class="toast" hidden></div>
+<script src="app.js?v=22"></script>
+<div class="modal-fundo" id="modal" hidden><div class="modal cartao" role="dialog" aria-modal="true" aria-labelledby="modal-titulo"><h3 id="modal-titulo"></h3><p id="modal-texto"></p><div class="modal-accoes"><button type="button" class="btn" id="modal-nao">Cancelar</button><button type="button" class="btn btn-perigo" id="modal-sim">Confirmar</button></div></div></div>
+</body>
+</html>

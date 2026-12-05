@@ -1,0 +1,22 @@
+# ============================================================
+# Ficheiros que NUNCA vão para o repositório
+# ============================================================
+
+# Segredos (HMAC_MASTER, LEGACY_SECRET) — usar .env.example como modelo
+.env
+
+# Certificados e CHAVES PRIVADAS (CA, nós, JWT, PKCS12).
+# Cada instalação gera os seus com: .\scripts\preparar-ambiente.ps1
+certs/*
+!certs/.gitkeep
+
+# Dependências e ficheiros temporários
+node_modules/
+*.log
+docs/~$*
+~$*
+.DS_Store
+Thumbs.db
+
+# Enunciados do docente (não são trabalho do estudante)
+docs/Exame*.docx

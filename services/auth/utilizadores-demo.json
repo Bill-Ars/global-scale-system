@@ -1,0 +1,51 @@
+[
+  {
+    "utilizador": "operador",
+    "nome": "Administrador (todos os papéis)",
+    "papel": "OPERADOR",
+    "conta": null,
+    "password_hash": "scrypt$7ad80ad959a43dea9bba1c9b7254c0d7$45264eedd2d7122c4f80db7f68e065f5ef9e9b814161641893cd5ef2f249fd39"
+  },
+  {
+    "utilizador": "auditor",
+    "nome": "Auditor Interno",
+    "papel": "AUDITOR",
+    "conta": null,
+    "password_hash": "scrypt$8fca994d8b1bfc1ba2046664198d4412$8831537b42f76c3fc9e4302e94bd9eb81663501dfdac5eb9ebd2a5ea1cc3b465"
+  },
+  {
+    "utilizador": "tecnico",
+    "nome": "Técnico de Operações TI",
+    "papel": "TECNICO",
+    "conta": null,
+    "password_hash": "scrypt$69bd8ddad1e85aaf2a4d2d15a1b9c6c6$07b3d7e17e73b6e1033e2078e4eb8d4a9938e4eee0362ad000fd9135f75b5e22"
+  },
+  {
+    "utilizador": "balcao",
+    "nome": "Funcionário de Balcão",
+    "papel": "BALCAO",
+    "conta": null,
+    "password_hash": "scrypt$d15ee20b3c620b4b32f4f9632777b177$8171e0d47de25cb45b50ab9ce55e8bae6e8ce74b9599cfda5c71c61cdf94a9eb"
+  },
+  {
+    "utilizador": "lurdes",
+    "nome": "Lurdes Machava",
+    "papel": "CLIENTE",
+    "conta": "AF-001",
+    "password_hash": "scrypt$31620faa31e1c9c1f81cbf0686013333$3f37c5a87ccbdb1800d925141f7a44d12e3cc8b03e5adf28f070c3d7e4f3df79"
+  },
+  {
+    "utilizador": "ana",
+    "nome": "Ana Ferreira",
+    "papel": "CLIENTE",
+    "conta": "EU-001",
+    "password_hash": "scrypt$65a114cd3a3843cf3ae5ad86b2846fde$13fc46ca412c8db4e2788f4567ceb3052ce120201fd8544c747c4c681c497758"
+  },
+  {
+    "utilizador": "john",
+    "nome": "John Smith",
+    "papel": "CLIENTE",
+    "conta": "AM-001",
+    "password_hash": "scrypt$a1cb461d13244fe368150409f1c81a65$d1b8352b550e891d012c10c43e26b45b591f19a694a639a4044ab3b985021ec8"
+  }
+]
